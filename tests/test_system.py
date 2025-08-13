@@ -10,6 +10,12 @@ import cv2
 import subprocess
 import time
 
+# Ensure project root is on sys.path so 'src' package is importable when running this file directly
+CURRENT_DIR = os.path.dirname(os.path.abspath(__file__))
+PROJECT_ROOT = os.path.abspath(os.path.join(CURRENT_DIR, os.pardir))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 def test_system_requirements():
     """Test system requirements and dependencies"""
     print("🔍 Testing System Requirements")
@@ -135,10 +141,10 @@ def test_web_interface():
         print(f"✅ Streamlit {st.__version__} available")
         
         # Check if main app exists
-        if os.path.exists('main.py'):
-            print("✅ Main application file found")
+        if os.path.exists('app.py'):
+            print("✅ Main application file found (app.py)")
         else:
-            print("❌ main.py not found")
+            print("❌ app.py not found")
             return False
         
         print("🎯 Web interface ready")
@@ -154,7 +160,7 @@ def test_directory_structure():
     print("=" * 50)
     
     required_dirs = ['src', 'data', 'results', 'tests']
-    required_files = ['main.py', 'requirements.txt', 'README.md']
+    required_files = ['app.py', 'requirements.txt', 'README.md']
     
     all_good = True
     
@@ -211,11 +217,11 @@ def run_full_test():
             passed += 1
     
     print(f"\n🎯 Tests Passed: {passed}/{total}")
-    
+
     if passed == total:
         print("🎉 All tests passed! System is ready to use.")
         print("\n🚀 To start the application:")
-        print("   streamlit run main.py")
+        print("   streamlit run app.py")
     else:
         print("⚠️ Some tests failed. Please check the issues above.")
     

@@ -1,36 +1,34 @@
-# 📷 Universal Camera Configuration Guide
+# Camera configuration guide
 
-## 🌟 **NEW: Enhanced Camera Support**
+This application supports multiple camera sources configured via environment variables.
 
-Your People Counting System now supports **all types of cameras** through environment variable configuration!
+## Supported camera types
 
-## 📋 **Supported Camera Types**
-
-### 📷 **USB/Built-in Cameras**
+### USB/Built-in cameras
 - Webcams, laptop cameras
 - USB cameras (0, 1, 2, etc.)
 
-### 🌐 **IP Cameras**
+### IP cameras
 - HTTP/MJPEG streams
 - Network cameras with web interface
 
-### 📡 **RTSP Cameras**
+### RTSP cameras
 - Security cameras
 - Professional surveillance systems
 - ONVIF compatible cameras
 
-### 📱 **Phone Cameras**
+### Phone cameras
 - IP Webcam app (Android)
 - DroidCam
-- Any phone camera app with streaming
+- Other phone camera streaming apps
 
-### ⚙️ **Custom Sources**
+### Custom sources
 - Any OpenCV-compatible source
 - Custom video streams
 
-## 🛠️ **Setup Instructions**
+## Setup instructions
 
-### **1. Edit the `.env` file**
+### 1) Edit the `.env` file
 
 Open the `.env` file in your project root and configure your cameras:
 
@@ -54,28 +52,28 @@ PHONE_CAMERA_1=http://192.168.1.50:8080/video
 CUSTOM_CAMERA_1=your_custom_source_here
 ```
 
-### **2. Common Camera URLs**
+### 2) Common camera URLs
 
-#### **IP Webcam (Android)**
+#### IP Webcam (Android)
 ```
 http://[PHONE_IP]:8080/video
 ```
 
-#### **Generic IP Cameras**
+#### Generic IP cameras
 ```
 http://[CAMERA_IP]/mjpg/video.mjpg
 http://[CAMERA_IP]:8080/video
 http://admin:password@[CAMERA_IP]/video
 ```
 
-#### **RTSP Security Cameras**
+#### RTSP security cameras
 ```
 rtsp://admin:password@[CAMERA_IP]:554/stream1
 rtsp://[CAMERA_IP]:554/live
 rtsp://username:password@[CAMERA_IP]:554/cam/realmonitor?channel=1&subtype=0
 ```
 
-### **3. Camera Settings**
+### 3) Camera settings
 
 Configure default settings in `.env`:
 
@@ -94,16 +92,16 @@ CAMERA_TIMEOUT=10
 FRAME_BUFFER_SIZE=1
 ```
 
-## 🔧 **Testing Your Cameras**
+## Testing your cameras
 
-### **In the Application:**
-1. Start the app: `streamlit run app.py`
-2. Go to "🎥 Live Camera Counting"
+### In the application
+1. Start the app: `streamlit run main.py`
+2. Go to "Live Camera Counting"
 3. Select your camera from the dropdown
-4. Click "🔍 Test Camera" to verify connection
-5. Use "⚙️ Manual Camera Input" for testing new sources
+4. Click "Test Camera" to verify connection
+5. Use "Manual Camera Input" for testing new sources
 
-### **Find Your Camera IP:**
+### Find your camera IP
 ```bash
 # Windows
 ipconfig
@@ -112,21 +110,21 @@ ipconfig
 # Usually: http://192.168.1.XX:8080/video
 ```
 
-## 📱 **Phone Camera Setup**
+## Phone camera setup
 
-### **Android - IP Webcam App:**
+### Android - IP Webcam app
 1. Install "IP Webcam" from Google Play
 2. Start the app and note the IP address
 3. Add to `.env`: `PHONE_CAMERA_1=http://192.168.1.50:8080/video`
 
-### **iPhone - Similar Apps:**
+### iPhone - similar apps
 1. Search for "IP Camera" apps
 2. Follow app instructions for URL
 3. Add URL to `.env` file
 
-## 🔒 **Security Camera Setup**
+## Security camera setup
 
-### **Common Brands:**
+### Common brands
 ```bash
 # Hikvision
 rtsp://admin:password@192.168.1.200:554/Streaming/Channels/101
@@ -138,32 +136,32 @@ rtsp://admin:password@192.168.1.201:554/cam/realmonitor?channel=1&subtype=0
 rtsp://admin:password@192.168.1.202:554/onvif1
 ```
 
-## 🆘 **Troubleshooting**
+## Troubleshooting
 
-### **Camera Not Detected:**
+### Camera not detected
 - Check IP address and port
 - Verify camera is powered on
 - Test URL in browser (for IP cameras)
 - Check firewall settings
 
-### **Connection Timeout:**
+### Connection timeout
 - Increase timeout in settings
 - Check network connectivity
 - Verify camera credentials
 
-### **Poor Performance:**
+### Poor performance
 - Reduce resolution in `.env`
 - Lower FPS setting
 - Check network bandwidth (for IP cameras)
 
-## 🎯 **Features Available:**
+## Features available
 
-- ✅ **Universal camera support** (USB, IP, RTSP, Phone)
-- ✅ **Auto-detection** from `.env` configuration
-- ✅ **Connection testing** before use
-- ✅ **Manual camera input** for testing
-- ✅ **Enhanced error handling** with reconnection
-- ✅ **Unique person tracking** on all camera types
-- ✅ **Screenshot naming** with camera source info
+- Universal camera support (USB, IP, RTSP, phone)
+- Auto-detection from `.env` configuration
+- Connection testing before use
+- Manual camera input for testing
+- Error handling with reconnection
+- Unique person tracking on all camera types
+- Screenshot naming with camera source info
 
-Your system now supports virtually any camera source! 🎉
+The system supports a wide range of camera sources.

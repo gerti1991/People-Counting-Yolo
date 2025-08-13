@@ -1,9 +1,16 @@
+import os
 import cv2
 import numpy as np
-from ultralytics import YOLO
+from functools import lru_cache
 
-# Load YOLO model
-model = YOLO("yolov9c.pt")
+
+@lru_cache(maxsize=1)
+def get_model():
+    """Lazily load and cache the YOLO model."""
+    # Defer import to avoid heavy import at module load time
+    from ultralytics import YOLO  # local import
+    model_path = os.getenv("YOLO_MODEL_PATH", "yolov9c.pt")
+    return YOLO(model_path)
 
 # Define prediction functions
 def predict(chosen_model, img, classes=[], conf=0.5):

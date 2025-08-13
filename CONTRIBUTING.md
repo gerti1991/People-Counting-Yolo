@@ -2,21 +2,13 @@
 
 Thank you for your interest in contributing! This guide will help you get started with contributing to the People Counting System.
 
-## 🎯 Project Vision
+## Project Vision
 
 We aim to create a **reusable, well-documented, and future-proof** people counting system that:
-- Works across different platforms and cameras
-- Is easy to set up and use
-- Provides accurate and reliable counting
-- Can be extended with additional features
-- Maintains user privacy and data security
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
-- Python 3.8+
-- Git
-- Basic understanding of computer vision and/or web development
 
 ### Development Setup
 
@@ -52,13 +44,9 @@ We aim to create a **reusable, well-documented, and future-proof** people counti
    streamlit run app.py
    ```
 
-## 📋 Development Guidelines
+## Development Guidelines
 
 ### Code Style
-- **PEP 8** compliance for Python code
-- **Clear variable names** and function documentation
-- **Type hints** where appropriate
-- **Comprehensive comments** for complex logic
 
 ### Project Structure
 ```
@@ -116,11 +104,8 @@ except Exception as e:
 ```
 
 #### Configuration
-- Use `.env` files for configuration
-- Provide `.env.example` with documentation
-- Support environment variable overrides
 
-## 🧪 Testing Requirements
+## Testing Requirements
 
 ### Before Submitting
 All contributions must pass these tests:
@@ -142,44 +127,21 @@ All contributions must pass these tests:
    - Verify face recognition (if dependencies installed)
 
 ### Test Coverage
-- **Core Features**: YOLO detection, unique counting, camera handling
-- **Optional Features**: Face recognition with graceful fallback
-- **Error Handling**: Network failures, camera disconnection, missing dependencies
-- **Cross-platform**: Windows, macOS, Linux compatibility
 
-## 📝 Contribution Types
+## Contribution Types
 
 ### 🐛 Bug Fixes
-- Fix existing functionality
-- Improve error handling
-- Resolve compatibility issues
 
 ### ✨ New Features
-- Additional camera types (IP, RTSP, etc.)
-- New tracking algorithms
-- Enhanced UI components
-- Export/reporting capabilities
-- Performance optimizations
 
 ### 📚 Documentation
-- Code documentation
-- User guides
-- Setup instructions
-- API documentation
 
 ### 🧪 Testing
-- Unit tests
-- Integration tests
-- Performance benchmarks
-- Cross-platform testing
 
-## 🔄 Contribution Process
+## Contribution Process
 
 ### 1. Issue Creation
 Before coding, create an issue to discuss:
-- **Bug reports**: Include steps to reproduce, expected vs actual behavior
-- **Feature requests**: Include use case, proposed solution, alternatives considered
-- **Questions**: Include context and what you've already tried
 
 ### 2. Development Workflow
 
@@ -249,47 +211,26 @@ Before coding, create an issue to discuss:
    - Address reviewer feedback promptly
    - Keep PR focused and atomic
 
-## 🏗️ Architecture Guidelines
+## Architecture Guidelines
 
 ### Modular Design
-- **Separation of Concerns**: Each module has a single responsibility
-- **Loose Coupling**: Modules interact through well-defined interfaces
-- **High Cohesion**: Related functionality grouped together
 
 ### Configuration Management
-- Environment-based configuration via `.env` files
-- Runtime configuration through Streamlit UI
-- Sensible defaults for all settings
 
 ### Error Handling
-- **Graceful Degradation**: Optional features fail gracefully
-- **User-Friendly Messages**: Clear, actionable error messages
-- **Logging**: Appropriate logging levels for debugging
 
 ### Performance Considerations
-- **Lazy Loading**: Load modules only when needed
-- **Resource Management**: Proper cleanup of cameras and memory
-- **Caching**: Cache expensive operations where appropriate
 
-## 🔒 Security Guidelines
+## Security Guidelines
 
 ### Privacy First
-- **Local Processing**: No data sent to external servers without explicit consent
-- **Secure Storage**: Encrypt sensitive data (face encodings, personal info)
-- **Access Control**: Implement proper permissions for sensitive features
 
 ### Data Handling
-- **Minimal Collection**: Only collect necessary data
-- **Clear Retention**: Define data retention policies
-- **User Control**: Allow users to delete their data
 
-## 📋 Release Process
+## Release Process
 
 ### Version Numbering
 Following [Semantic Versioning](https://semver.org/):
-- **MAJOR**: Breaking changes
-- **MINOR**: New features, backwards compatible
-- **PATCH**: Bug fixes, backwards compatible
 
 ### Release Checklist
 1. [ ] All tests pass
@@ -300,43 +241,27 @@ Following [Semantic Versioning](https://semver.org/):
 6. [ ] Cross-platform tested
 7. [ ] Security reviewed
 
-## 💬 Communication
+## Communication
 
 ### Channels
-- **GitHub Issues**: Bug reports, feature requests, questions
-- **Pull Requests**: Code review and discussion
-- **Discussions**: General questions and ideas
 
 ### Response Times
-- **Issues**: We aim to respond within 48 hours
-- **Pull Requests**: Initial review within 72 hours
-- **Security Issues**: Within 24 hours
 
-## 🎓 Learning Resources
+## Learning Resources
 
 ### Computer Vision
-- [OpenCV Documentation](https://docs.opencv.org/)
-- [YOLO Papers and Implementations](https://github.com/ultralytics/ultralytics)
 
 ### Web Development
-- [Streamlit Documentation](https://docs.streamlit.io/)
-- [Python Web Development Best Practices](https://realpython.com/python-web-applications/)
 
 ### Testing
-- [Python Testing Best Practices](https://realpython.com/python-testing/)
-- [Streamlit Testing](https://docs.streamlit.io/library/advanced-features/app-testing)
 
-## 🙏 Recognition
+## Recognition
 
 Contributors will be:
-- Listed in README.md acknowledgments
-- Mentioned in release notes for significant contributions
-- Invited to become maintainers for sustained contributions
 
 ## 📄 License
 
 By contributing, you agree that your contributions will be licensed under the same license as the project (MIT License).
 
----
 
 **Questions?** Feel free to open an issue or start a discussion. We're here to help! 🚀

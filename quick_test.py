@@ -138,7 +138,6 @@ def main():
         print("\n💡 Try: pip install -r requirements.txt")
     
     print("\n🎯 To start the application:")
-    print("   • Windows: Double-click start_app.bat")
     print("   • Command line: streamlit run app.py")
 
 if __name__ == "__main__":

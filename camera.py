@@ -5,10 +5,20 @@ import time
 import os
 from datetime import datetime
 from dotenv import load_dotenv
-from models.model import model
+from models.model import get_model
 
 # Load environment variables
 load_dotenv()
+
+
+@st.cache_resource
+def get_yolo_model():
+    """Lazily load and cache the YOLO model (delegates to models.get_model)."""
+    try:
+        return get_model()
+    except Exception as e:
+        st.error(f"Error loading YOLO model: {e}")
+        return None
 
 def point_in_polygon(point, polygon):
     """Check if a point is inside a polygon using ray casting algorithm"""
@@ -213,6 +223,24 @@ def run_live_counter():
     st.header("🎥 Live Camera - Universal Camera Support")
     st.markdown("Real-time people counting with **unique person tracking** and **custom counting areas** - supports USB, IP, RTSP, Phone cameras and more!")
     
+    # Initialize required session state keys early to avoid KeyErrors in UI
+    if 'counting_area' not in st.session_state:
+        st.session_state.counting_area = None
+    if 'area_points' not in st.session_state:
+        st.session_state.area_points = []
+    if 'camera_running' not in st.session_state:
+        st.session_state.camera_running = False
+    if 'unique_people_count' not in st.session_state:
+        st.session_state.unique_people_count = 0
+    if 'tracked_people' not in st.session_state:
+        st.session_state.tracked_people = []
+    if 'next_person_id' not in st.session_state:
+        st.session_state.next_person_id = 1
+    if 'max_people_in_frame' not in st.session_state:
+        st.session_state.max_people_in_frame = 0
+    if 'total_detections' not in st.session_state:
+        st.session_state.total_detections = 0
+    
     # Camera source selection
     st.subheader("📷 Camera Source Selection")
     
@@ -222,8 +250,7 @@ def run_live_counter():
     if not camera_sources:
         st.error("❌ No camera sources configured!")
         st.info("💡 Configure your cameras in the `.env` file. See `.env.example` for examples.")
-        
-        with st.expander("� Quick Setup Guide"):
+        with st.expander("Quick Setup Guide"):
             st.markdown("""
             **1. Edit the `.env` file to add your cameras:**
             ```
@@ -404,12 +431,6 @@ def run_live_counter():
             st.success(f"🎯 Counting area active: ({int(x1)}, {int(y1)}) to ({int(x2)}, {int(y2)})")
         else:
             st.warning("⚠️ No counting area set. Enable 'Area Setup Mode' to configure.")
-    
-    # Initialize area selection state
-    if 'counting_area' not in st.session_state:
-        st.session_state.counting_area = None
-    if 'area_points' not in st.session_state:
-        st.session_state.area_points = []
 
     # Control buttons
     st.subheader("🎮 Camera Controls")
@@ -424,19 +445,6 @@ def run_live_counter():
     with col4:
         screenshot_button = st.button("📸 Screenshot", use_container_width=True)
     
-    # Initialize session state for unique tracking
-    if 'camera_running' not in st.session_state:
-        st.session_state.camera_running = False
-    if 'unique_people_count' not in st.session_state:
-        st.session_state.unique_people_count = 0
-    if 'tracked_people' not in st.session_state:
-        st.session_state.tracked_people = []
-    if 'next_person_id' not in st.session_state:
-        st.session_state.next_person_id = 1
-    if 'max_people_in_frame' not in st.session_state:
-        st.session_state.max_people_in_frame = 0
-    if 'total_detections' not in st.session_state:
-        st.session_state.total_detections = 0
     
     # Camera control
     if start_button:
@@ -502,7 +510,12 @@ def run_unique_tracking_camera(camera_source, camera_name, confidence, tracking_
                               unique_metric, current_metric, max_metric, fps_metric,
                               screenshot_button, timeout=10, use_custom_area=False, area_setup_mode=False):
     """Run camera with unique person tracking, enhanced source support, and area selection"""
-    
+    # Load model lazily here to avoid blocking initial page render
+    model_obj = get_yolo_model()
+    if model_obj is None:
+        status_placeholder.error("Failed to load YOLO model. See logs above.")
+        return
+
     # Initialize camera with enhanced error handling
     cap, error_msg = initialize_camera(camera_source, timeout)
     if cap is None:
@@ -537,8 +550,9 @@ def run_unique_tracking_camera(camera_source, camera_name, confidence, tracking_
         # Calculate FPS
         elapsed_time = time.time() - start_time
         fps = frame_count / elapsed_time if elapsed_time > 0 else 0
-          # Run YOLO detection
-        results = model(frame, classes=[0], conf=confidence, verbose=False)
+        
+        # Run YOLO detection
+        results = model_obj(frame, classes=[0], conf=confidence, verbose=False)
         
         # Draw counting area if enabled
         if use_custom_area and st.session_state.counting_area:
@@ -645,7 +659,8 @@ def run_unique_tracking_camera(camera_source, camera_name, confidence, tracking_
                 cv2.putText(frame, f"ID:{person['id']}", 
                            (person['last_centroid'][0] + 10, person['last_centroid'][1] - 10),
                            cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 0, 255), 2)
-          # Update metrics
+        
+        # Update metrics
         if use_custom_area and st.session_state.counting_area:
             unique_metric.metric("🎯 Unique in Area", st.session_state.unique_people_count, 
                                help="Total unique individuals in counting area")
@@ -665,7 +680,8 @@ def run_unique_tracking_camera(camera_source, camera_name, confidence, tracking_
         # Display video
         frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         video_placeholder.image(frame_rgb, channels="RGB", use_container_width=True)
-          # Handle screenshot
+        
+        # Handle screenshot
         if screenshot_button:
             save_unique_screenshot(frame, st.session_state.unique_people_count, current_people_count, camera_name)
         

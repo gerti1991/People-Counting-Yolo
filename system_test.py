@@ -339,9 +339,9 @@ def run_comprehensive_test():
     if passed >= 6:  # Allow some optional features to fail
         print("🎉 System is ready to use!")
         print("\n🚀 To start the application:")
-        print("   streamlit run app.py")
+        print("   streamlit run main.py")
         print("\n📖 For face recognition setup:")
-        print("   See FACE_RECOGNITION_GUIDE.md")
+        print("   See docs/INSTALLATION_HELP.md")
     elif passed >= 4:
         print("⚠️  System has basic functionality but some features may not work")
         print("💡 Check failed tests above for installation instructions")

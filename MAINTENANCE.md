@@ -1,7 +1,4 @@
-# PROJECT MAINTENANCE GUIDE
-
-**People Counting System v2.0.0**  
-*Last Updated: June 27, 2025*
+This document has been simplified. Use CONTRIBUTING.md and CHANGELOG.md for maintenance processes. For running and tests, see README.md.
 
 ## 📋 Project Status: PRODUCTION READY
 

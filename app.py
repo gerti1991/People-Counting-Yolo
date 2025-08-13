@@ -20,8 +20,8 @@ st.set_page_config(
 def load_video_processor():
     """Lazy load video processing components"""
     try:
-        from models.model import process_video, model
-        return process_video, model
+        from models.model import process_video, get_model
+        return process_video, get_model
     except Exception as e:
         st.error(f"Error loading video processor: {e}")
         return None, None
@@ -62,10 +62,45 @@ st.markdown("Advanced people counting using YOLO - Support for videos and live c
 
 # Sidebar for mode selection
 st.sidebar.title("Select Mode")
+default_mode = st.session_state.get("mode", "📹 Video File Processing")
 mode = st.sidebar.radio(
     "Choose mode:",
-    ["📹 Video File Processing", "🎥 Live Camera Counting", "👤 Face Recognition System", "🎯 Integrated Tracking + Face Recognition"]
+    ["📹 Video File Processing", "🎥 Live Camera Counting", "👤 Face Recognition System", "🎯 Integrated Tracking + Face Recognition"],
+    index=["📹 Video File Processing", "🎥 Live Camera Counting", "👤 Face Recognition System", "🎯 Integrated Tracking + Face Recognition"].index(default_mode)
 )
+st.session_state.mode = mode
+
+# Lightweight system health panel (no heavy imports or camera probes)
+with st.sidebar.expander("🩺 System Health"):
+    st.write(f"Python: {sys.version.split()[0]}")
+    # Torch info
+    try:
+        import torch  # type: ignore
+        cuda = torch.cuda.is_available()
+        st.write(f"PyTorch: {torch.__version__} | CUDA: {'Yes' if cuda else 'No'}")
+    except Exception:
+        st.write("PyTorch: not installed")
+    # Ultralytics info
+    try:
+        import ultralytics  # type: ignore
+        ver = getattr(ultralytics, '__version__', 'unknown')
+        st.write(f"Ultralytics: {ver}")
+    except Exception:
+        st.write("Ultralytics: not installed")
+    # Model path
+    model_path = os.getenv("YOLO_MODEL_PATH", "yolov9c.pt")
+    st.write(f"Model: {model_path}")
+    # Configured cameras (count env keys only to keep it fast)
+    env = os.environ
+    def count_keys(prefix):
+        return sum(1 for k in env.keys() if k.startswith(prefix))
+    usb = count_keys('USB_CAMERA_')
+    ip = count_keys('IP_CAMERA_')
+    rtsp = count_keys('RTSP_CAMERA_')
+    phone = count_keys('PHONE_CAMERA_')
+    onvif = count_keys('ONVIF_CAMERA_')
+    custom = count_keys('CUSTOM_CAMERA_')
+    st.write(f"Cameras configured - USB:{usb} IP:{ip} RTSP:{rtsp} Phone:{phone} ONVIF:{onvif} Custom:{custom}")
 
 if mode == "📹 Video File Processing":
     st.header("📹 Advanced Video People Counting")
@@ -90,9 +125,9 @@ if mode == "📹 Video File Processing":
         
         if st.button("🎬 Process Video & Count People", type="primary"):
             # Load video processor
-            process_video, model = load_video_processor()
+            process_video, get_model = load_video_processor()
             
-            if process_video is not None and model is not None:
+            if process_video is not None and get_model is not None:
                 # Create progress containers
                 progress_bar = st.progress(0)
                 status_text = st.empty()
@@ -111,6 +146,7 @@ if mode == "📹 Video File Processing":
                 
                 with st.spinner('🎥 Processing video with people counting...'):
                     try:
+                        model = get_model()
                         results = process_video(
                             video_path, 
                             output_path, 
@@ -191,7 +227,6 @@ elif mode == "🎥 Live Camera Counting":
         run_live_counter()
     else:
         st.error("Failed to load live camera components. Please check your installation.")
-        st.info("Try using the simplified live camera app: `streamlit run live_test.py`")
 
 elif mode == "👤 Face Recognition System":
     # Load face recognition function
@@ -202,23 +237,25 @@ elif mode == "👤 Face Recognition System":
     else:
         st.error("❌ Failed to load face recognition components.")
         st.info("💡 The system can still work in OpenCV fallback mode.")
-        
+
         with st.expander("🔧 Installation Help"):
             st.markdown("""
-            **Quick Fix Options:**
+                **Quick Fix Options (Windows):**
             
-            1. **Install face_recognition** (recommended):
-               ```bash
-               pip install cmake
-               pip install dlib  
-               pip install face_recognition
-               ```
+                1. Install dependencies for face recognition:
+                    ```powershell
+                    python -m pip install --upgrade pip
+                    pip install cmake
+                    pip install dlib
+                    pip install face_recognition
+                    ```
+                    If dlib fails to build, install "Microsoft C++ Build Tools" first, then retry.
             
-            2. **Use OpenCV fallback mode**: The app works with basic face detection
+                2. Use OpenCV fallback mode: The app runs with basic face detection.
             
-            3. **Skip face recognition**: Use the other modes (Video/Live Camera) - they work perfectly!
+                3. Skip face recognition: Use Video Processing or Live Camera—both work great.
             
-            **📖 See `INSTALLATION_HELP.md` for detailed Windows installation guide**
+                📖 See `docs/INSTALLATION_HELP.md` for a detailed Windows setup guide.
             """)
         
         # Offer alternative modes
@@ -226,9 +263,11 @@ elif mode == "👤 Face Recognition System":
         col1, col2 = st.columns(2)
         with col1:
             if st.button("📹 Video Processing", type="primary"):
+                st.session_state.mode = "📹 Video File Processing"
                 st.rerun()
         with col2:
             if st.button("🎥 Live Camera", type="primary"):
+                st.session_state.mode = "🎥 Live Camera Counting"
                 st.rerun()
 
 elif mode == "🎯 Integrated Tracking + Face Recognition":
@@ -238,7 +277,7 @@ elif mode == "🎯 Integrated Tracking + Face Recognition":
     if run_integrated_people_tracking is not None:
         # Check if face recognition is available
         try:
-            import face_recognition
+            import face_recognition  # noqa: F401
             run_integrated_people_tracking()
         except ImportError:
             st.warning("⚠️ **Integrated Tracking - Limited Mode**")
